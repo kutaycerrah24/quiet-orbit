@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A focus timer, music, notes and tasks with study, night and space scenes." data-i18n-content="Çalışma, gece ve uzay ortamlarıyla odak sayacı, müzik, notlar ve yapılacaklar.">
+  <meta name="theme-color" content="#29231f">
+  <title data-i18n="Quiet Orbit · Odak alanın">Quiet Orbit · Your focus space</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="translations.js"></script>
+  <script defer src="i18n.js"></script>
+  <script defer src="timer.js"></script>
+  <script defer src="sound.js"></script>
+  <script defer src="study-log.js"></script>
+  <script defer src="backdrop.js"></script>
+  <script defer src="widgets.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body class="studio-page" data-scene="kafe" data-workspace="local">
+  <div class="backdrop" aria-hidden="true">
+    <div id="scene-media" class="scene-media">
+      <img id="scene-image" class="scene-image" src="assets/kafe.webp" alt="" fetchpriority="high">
+      <video class="scene-video" muted playsinline loop preload="none" hidden></video>
+      <video class="scene-video" muted playsinline loop preload="none" hidden></video>
+    </div>
+    <div class="scene-shade"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand-block">
+      <a class="brand" href="./" aria-label="Quiet Orbit home" data-i18n-aria-label="Quiet Orbit, ana sayfa">
+        <span class="brand-mark" aria-hidden="true"><span class="brand-planet"></span></span>
+        <span>Quiet Orbit<span class="brand-dot">.</span></span>
+      </a>
+      <div class="language-switcher" role="group" aria-label="Language" data-i18n-aria-label="Dil">
+        <button type="button" lang="en" aria-label="English" data-choose-language="en" aria-pressed="true"><img src="assets/flag-gb.png" alt="" width="15" height="10"> Eng</button>
+        <button type="button" lang="de" aria-label="Deutsch" data-choose-language="de" aria-pressed="false"><img src="assets/flag-de.png" alt="" width="15" height="10"> De</button>
+        <button type="button" lang="tr" aria-label="Türkçe" data-choose-language="tr" aria-pressed="false"><img src="assets/flag-tr.png" alt="" width="15" height="10"> Tr</button>
+      </div>
+    </div>
+    <div class="workspace-modes" role="group" aria-label="Workspace mode" data-i18n-aria-label="Çalışma modu">
+      <button type="button" data-workspace-mode="local" aria-pressed="true"><span class="icon" aria-hidden="true">landscape</span> <span data-i18n="Yerel Mod">Local Mode</span></button>
+      <button type="button" data-workspace-mode="youtube" aria-pressed="false">
+        <span class="display-icon" aria-hidden="true"></span>
+        <span class="display-label"><span data-i18n="YouTube Modu">YouTube Mode</span> <small>Smart Display</small></span>
+      </button>
+    </div>
+    <nav class="site-links" aria-label="Settings and project links" data-i18n-aria-label="Ayarlar ve proje bağlantıları">
+      <button id="open-statistics" type="button" aria-haspopup="dialog" data-i18n="İstatistikler">Statistics</button>
+      <button id="open-settings" type="button" aria-haspopup="dialog" data-i18n="Ayarlar">Settings</button>
+      <a href="kaynaklar.html" data-i18n="Kaynaklar">Credits</a>
+    </nav>
+  </header>
+
+  <main class="studio">
+    <section id="youtube-scene" class="youtube-scene" aria-label="YouTube player and video selection" hidden data-i18n-aria-label="YouTube oynatıcı ve video seçimi">
+      <div id="youtube-scene-frame"></div>
+      <div class="youtube-scene-controls">
+        <form id="youtube-scene-form" class="music-link-form">
+          <label class="sr-only" for="youtube-scene-link" data-i18n="YouTube video bağlantısı">YouTube video link</label>
+          <input id="youtube-scene-link" type="url" required placeholder="YouTube video link" autocomplete="off" data-i18n-placeholder="YouTube video bağlantısı">
+          <button type="submit" class="music-submit icon-button" aria-label="Load video" title="Load video" data-i18n-title="Videoyu yükle" data-i18n-aria-label="Videoyu yükle"><span class="icon" aria-hidden="true">play_arrow</span></button>
+        </form>
+        <div class="scene-youtube-presets" role="group" aria-label="Suggested YouTube videos" data-i18n-aria-label="Önerilen YouTube videoları">
+          <button type="button" class="quiet-button" data-scene-youtube="AZSc3N7Dv_Q" aria-pressed="false" data-i18n="Öneri 1">Suggestion 1</button>
+          <button type="button" class="quiet-button" data-scene-youtube="M-dTjFnKcWo" aria-pressed="false" data-i18n="Öneri 2">Suggestion 2</button>
+        </div>
+        <a id="youtube-scene-external" target="_blank" rel="noopener noreferrer"><span data-i18n="YouTube’da aç">Open on YouTube</span> <span aria-hidden="true">↗</span></a>
+        <p id="youtube-scene-status" class="player-message" role="status" hidden></p>
+        <p id="youtube-scene-playback-status" class="player-message" role="status" hidden></p>
+      </div>
+    </section>
+    <section class="focus-stage" aria-labelledby="focus-heading">
+      <div class="clock">
+        <div class="timer-modes" role="group" aria-label="Timer mode" data-i18n-aria-label="Sayaç modu">
+          <button type="button" class="timer-mode" data-mode="focus" aria-pressed="true" data-i18n="Odak">Focus</button>
+          <button type="button" class="timer-mode" data-mode="break" aria-pressed="false" data-i18n="Mola">Break</button>
+        </div>
+        <div class="timer-ring" id="timer-ring">
+          <h1 id="focus-heading"><span class="icon" aria-hidden="true">timer</span> <span id="timer-phase" data-i18n="Odak seansı">Focus session</span></h1>
+          <div class="timer-time" id="timer-time" role="timer" aria-label="Time remaining" data-i18n-aria-label="Kalan süre">25:00</div>
+        </div>
+        <div class="clock-actions">
+          <button type="button" class="timer-play" id="timer-play"><span class="icon" aria-hidden="true">play_arrow</span><span id="timer-action" data-i18n="Başla">Start</span></button>
+          <button type="button" class="timer-reset icon-button" id="timer-reset" aria-label="Reset timer" title="Reset" data-i18n-title="Sıfırla" data-i18n-aria-label="Sayacı sıfırla"><span class="icon" aria-hidden="true">restart_alt</span></button>
+        </div>
+        <p id="session-completion" class="session-completion" role="status" hidden></p>
+        <details class="timer-settings">
+          <summary data-i18n="Süre ve alarm">Duration and alarm</summary>
+          <div class="timer-fields">
+            <label for="focus-minutes"><span data-i18n="Odak (dk)">Focus (min)</span><input id="focus-minutes" type="number" min="1" max="180" step="1" value="25"></label>
+            <label for="break-minutes"><span data-i18n="Mola (dk)">Break (min)</span><input id="break-minutes" type="number" min="1" max="60" step="1" value="5"></label>
+          </div>
+          <div class="alarm-options">
+            <label for="alarm-sound" data-i18n="Alarm sesi">Alarm sound</label>
+            <select id="alarm-sound">
+              <option value="gong" data-i18n="Yumuşak gong">Soft gong</option>
+              <option value="can" data-i18n="Rüzgâr çanı">Wind chime</option>
+              <option value="saat" data-i18n="Mekanik saat">Mechanical clock</option>
+              <option value="bip" data-i18n="Dijital bip">Digital beep</option>
+            </select>
+            <button type="button" class="quiet-button" id="test-alarm" data-i18n="Alarmı dinle">Preview alarm</button>
+          </div>
+          <p id="timer-status" class="player-message" role="status" hidden></p>
+        </details>
+        <audio id="timer-alarm" src="assets/alarm.mp3" preload="auto"></audio>
+      </div>
+      <div class="scene-caption" aria-live="polite">
+        <span class="icon" aria-hidden="true">location_on</span>
+        <span id="scene-title" data-i18n="Kafe Köşesi">Café Corner</span>
+        <span class="caption-dot" aria-hidden="true"></span>
+        <span id="scene-location" data-i18n="Sıcak bir masa">A cosy table</span>
+      </div>
+    </section>
+
+    <aside id="widgets-left" class="environment" aria-label="Left tools panel" data-i18n-aria-label="Sol araç paneli">
+      <section class="card scene-card" data-widget="scenes" aria-labelledby="scene-heading">
+        <div class="card-heading">
+          <span class="card-icon"><span class="icon" aria-hidden="true">landscape</span></span>
+          <h2 id="scene-heading" data-i18n="Ortamlar">Scenes</h2>
+        </div>
+        <div class="scene-categories" role="group" aria-label="Scene category" data-i18n-aria-label="Ortam grubu">
+          <button type="button" data-scene-category="calisma" aria-controls="scenes-calisma" aria-pressed="true" data-i18n="Çalışma">Study</button>
+          <button type="button" data-scene-category="gece" aria-controls="scenes-gece" aria-pressed="false" data-i18n="Gece">Night</button>
+          <button type="button" data-scene-category="uzay" aria-controls="scenes-uzay" aria-pressed="false" data-i18n="Uzay">Space</button>
+        </div>
+        <div id="scenes-calisma" class="scene-picker" role="group" aria-label="Study scenes" data-i18n-aria-label="Çalışma ortamları">
+          <button type="button" class="scene-button" data-scene="kafe" aria-pressed="true">
+            <img src="assets/kafe.webp" alt="" width="90" height="48" loading="lazy"><span data-i18n="Kafe Köşesi">Café Corner</span>
+          </button>
+          <button type="button" class="scene-button" data-scene="oda" aria-pressed="false">
+            <img src="assets/oda.webp" alt="" width="90" height="48" loading="lazy"><span data-i18n="Pencere Kenarı">Window Seat</span>
+          </button>
+          <button type="button" class="scene-button" data-scene="tren" aria-pressed="false">
+            <img src="assets/tren.webp" alt="" width="90" height="48" loading="lazy"><span data-i18n="Tren Yolculuğu">Train Journey</span>
+          </button>
+          <button type="button" class="scene-button" data-scene="kar" aria-pressed="false">
+            <img src="assets/kar.webp" alt="" width="90" height="48" loading="lazy"><span data-i18n="Karlı Pencere">Snowy Window</span>
+          </button>
+          <button type="button" class="scene-button" data-scene="saganak" aria-pressed="false">
+            <img src="assets/saganak.webp" alt="" width="90" height="48" loading="lazy"><span data-i18n="Sağanak">Downpour</span>
+          </button>
+          <button type="button" class="scene-button" data-scene="kulube" aria-pressed="false">
+            <img src="assets/kulube.webp" alt="" width="90" height="48" loading="lazy"><span data-i18n="Küp Kulübe">Block Cabin</span>
+          </button>
+        </div>
+        <div id="scenes-gece" class="scene-picker" role="group" aria-label="Night scenes" hidden data-i18n-aria-label="Gece ortamları">
+          <button type="button" class="scene-button" data-scene="gece-sokagi" aria-pressed="false">
+            <img src="assets/gece-sokagi.webp" alt="" width="90" height="48" loading="lazy"><span data-i18n="Gece Sokağı">Night Street</span>
+          </button>
+          <button type="button" class="scene-button" data-scene="gece-surusu" aria-pressed="false">
+            <img src="assets/gece-surusu.webp" alt="" width="90" height="48" loading="lazy"><span data-i18n="Gece Sürüşü">Night Drive</span>
+          </button>
+        </div>
+        <div id="scenes-uzay" class="scene-picker" role="group" aria-label="Space scenes" hidden data-i18n-aria-label="Uzay ortamları">
+          <button type="button" class="scene-button" data-scene="ay" aria-pressed="false">
+            <img src="assets/ay.webp" alt="" width="90" height="48" loading="lazy"><span data-i18n="Ay">Moon</span>
+          </button>
+          <button type="button" class="scene-button" data-scene="saturn" aria-pressed="false">
+            <img src="assets/saturn.webp" alt="" width="90" height="48" loading="lazy"><span data-i18n="Satürn">Saturn</span>
+          </button>
+          <button type="button" class="scene-button" data-scene="dunya" aria-pressed="false">
+            <img src="assets/dunya.webp" alt="" width="90" height="48" loading="lazy"><span data-i18n="Dünya">Earth</span>
+          </button>
+        </div>
+        <p id="scene-status" class="player-message" role="status" hidden></p>
+      </section>
+
+      <section class="card sound-card" data-widget="ambient" aria-labelledby="audio-heading">
+        <div class="card-heading">
+          <span class="card-icon"><span class="icon" aria-hidden="true">graphic_eq</span></span>
+          <h2 id="audio-heading" data-i18n="Ortam sesleri">Ambient sounds</h2>
+        </div>
+        <div class="noise-control" role="group" aria-label="Background sounds" data-i18n-aria-label="Arka plan sesleri">
+          <button type="button" class="noise-button" data-noise="gri" aria-pressed="false" data-i18n="Gri gürültü">Grey noise</button>
+          <button type="button" class="noise-button" data-noise="kahverengi" aria-pressed="false" data-i18n="Kahverengi gürültü">Brown noise</button>
+          <button type="button" id="storm-sound" aria-pressed="false" data-i18n="Fırtına sesi">Storm sounds</button>
+        </div>
+        <audio id="storm-audio" src="assets/firtina.mp3" preload="none" loop></audio>
+        <p id="noise-status" class="player-message" role="status" hidden></p>
+      </section>
+    </aside>
+
+    <aside id="widgets-right" class="desk" aria-label="Right tools panel" data-i18n-aria-label="Sağ araç paneli">
+      <section class="card music-card" data-widget="music" aria-labelledby="music-heading">
+        <div class="card-heading">
+          <span class="card-icon"><span class="icon" aria-hidden="true">graphic_eq</span></span>
+          <h2 id="music-heading" data-i18n="Müzik">Music</h2>
+        </div>
+        <div class="music-sources" role="group" aria-label="Music source" data-i18n-aria-label="Müzik kaynağı">
+          <button type="button" data-music-source="local" aria-controls="music-local" aria-pressed="true" data-i18n="Yerel">Local</button>
+          <button type="button" data-music-source="spotify" aria-controls="music-spotify" aria-pressed="false">Spotify</button>
+          <button type="button" data-music-source="youtube" aria-controls="music-youtube" aria-pressed="false">YouTube</button>
+        </div>
+
+        <div id="music-local" role="group" aria-label="Local player" data-i18n-aria-label="Yerel oynatıcı">
+          <div class="player">
+            <button type="button" class="player-play icon-button" id="audio-play" aria-label="Play audio" data-i18n-aria-label="Sesi oynat"><span class="icon" aria-hidden="true">play_arrow</span></button>
+            <label class="sr-only" for="track-select" data-i18n="Arka plan sesi">Background audio</label>
+            <select id="track-select">
+              <option id="local-file-option" value="file" hidden disabled data-i18n="Yerel ses dosyası">Local audio file</option>
+              <optgroup label="Music" data-i18n-label="Müzik">
+                <option value="piyano" data-i18n="Yumuşak Piyano">Soft Piano</option>
+                <option value="caz" data-i18n="Akşam Cazı">Evening Jazz</option>
+                <option value="gitar" data-i18n="Sabah Gitarı">Morning Guitar</option>
+                <option value="ambient" data-i18n="Sakin Ambient">Calm Ambient</option>
+                <option value="lofi" data-i18n="Lo-fi Molası">Lo-fi Break</option>
+                <option value="kulube-piyano" data-i18n="Kulübe Piyanosu">Cabin Piano</option>
+              </optgroup>
+              <optgroup label="Ambient" data-i18n-label="Ortam">
+                <option value="yagmur" data-i18n="Camda Yağmur">Rain on the Window</option>
+              </optgroup>
+            </select>
+            <div class="volume">
+              <button type="button" class="mute-button icon-button" id="audio-mute" aria-label="Mute" data-i18n-aria-label="Sesi kapat"><span class="icon" aria-hidden="true">volume_up</span></button>
+              <input id="audio-volume" aria-label="Local music volume" type="range" min="0" max="100" value="55" data-i18n-aria-label="Yerel müzik ses seviyesi">
+            </div>
+            <audio id="audio" preload="none" loop></audio>
+            <p id="audio-status" class="player-message" role="status" hidden></p>
+          </div>
+          <div class="local-file-actions">
+            <button type="button" class="quiet-button" id="choose-local-file" data-i18n="Ses dosyası seç">Choose audio file</button>
+            <input id="local-file" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac,.webm" hidden>
+          </div>
+        </div>
+
+        <div id="music-spotify" role="group" aria-label="Spotify player" hidden data-i18n-aria-label="Spotify oynatıcı">
+          <div class="spotify-presets" role="group" aria-label="Suggested Spotify playlists" data-i18n-aria-label="Hazır Spotify listeleri">
+            <button type="button" class="quiet-button" data-spotify-list="37i9dQZF1DWWQRwui0ExPn" aria-pressed="false">Lofi Beats</button>
+            <button type="button" class="quiet-button" data-spotify-list="37i9dQZF1DX8Uebhn9wzrS" aria-pressed="false">Chill Lofi Study</button>
+            <button type="button" class="quiet-button" data-spotify-list="37i9dQZF1DWZeKCadgRdKQ" aria-pressed="false">Deep Focus</button>
+            <button type="button" class="quiet-button" data-spotify-list="37i9dQZF1DX4sWSpwq3LiO" aria-pressed="false">Peaceful Piano</button>
+          </div>
+          <form id="spotify-form" class="music-link-form">
+            <label class="sr-only" for="spotify-link" data-i18n="Spotify liste, albüm veya şarkı bağlantısı">Spotify playlist, album or track link</label>
+            <input id="spotify-link" type="text" inputmode="url" required placeholder="Paste Spotify link" autocomplete="off" data-i18n-placeholder="Spotify bağlantısını yapıştır">
+            <button type="submit" class="music-submit icon-button" aria-label="Open Spotify player" title="Open player" data-i18n-title="Oynatıcıyı aç" data-i18n-aria-label="Spotify oynatıcısını aç"><span class="icon" aria-hidden="true">play_arrow</span></button>
+          </form>
+          <p id="spotify-status" class="player-message" role="status" hidden></p>
+          <div id="spotify-widget" hidden>
+            <div id="spotify-frame"></div>
+            <div class="music-link-actions">
+              <a id="spotify-external" target="_blank" rel="noopener noreferrer" data-i18n="Spotify’da aç">Open in Spotify</a>
+              <button type="button" class="quiet-button" id="spotify-close" data-i18n="Kapat">Close</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="music-youtube" role="group" aria-label="YouTube player" hidden data-i18n-aria-label="YouTube oynatıcı">
+          <form id="youtube-form" class="music-link-form">
+            <label class="sr-only" for="youtube-link" data-i18n="YouTube video veya oynatma listesi bağlantısı">YouTube video or playlist link</label>
+            <input id="youtube-link" type="url" required placeholder="Video or playlist link" autocomplete="off" data-i18n-placeholder="Video veya liste bağlantısı">
+            <button type="submit" class="music-submit icon-button" aria-label="Open YouTube player" title="Open player" data-i18n-title="Oynatıcıyı aç" data-i18n-aria-label="YouTube oynatıcısını aç"><span class="icon" aria-hidden="true">play_arrow</span></button>
+          </form>
+          <details class="youtube-presets">
+            <summary data-i18n="Hazır odak videoları">Suggested focus videos</summary>
+            <div class="youtube-preset-list">
+              <button type="button" class="quiet-button" data-youtube-video="Qsyab2OG-jQ" data-i18n="Minecraft · Yağmurlu kulübe">Minecraft · Rainy cabin</button>
+              <button type="button" class="quiet-button" data-youtube-video="n0vvGQL6PpI" data-i18n="Minecraft · Yağmur manzarası">Minecraft · Rainy scenery</button>
+              <button type="button" class="quiet-button" data-youtube-video="XuZDeT8zI5c">C418 · Minecraft</button>
+              <button type="button" class="quiet-button" data-youtube-video="jfKfPfyJRdk" data-i18n="Lofi Girl · Odak radyosu">Lofi Girl · Focus radio</button>
+              <button type="button" class="quiet-button" data-youtube-video="1b2tW9JMSfQ">Purrple Cat · Happy Place</button>
+              <button type="button" class="quiet-button" data-youtube-video="oiGmGFxsJi8" data-i18n="Sakin Piyano · HALIDONMUSIC">Calm Piano · HALIDONMUSIC</button>
+              <button type="button" class="quiet-button" data-youtube-video="-OkrC6h2H5k" data-i18n="Şömine · Ateş sesi">Fireplace · Crackling fire</button>
+            </div>
+          </details>
+          <p id="youtube-status" class="player-message" role="status" hidden></p>
+          <div id="youtube-panel" hidden>
+            <div class="youtube-volume-control">
+              <label for="youtube-volume" data-i18n="YouTube ses seviyesi">YouTube volume</label>
+              <output id="youtube-volume-value" for="youtube-volume">%55</output>
+              <button type="button" class="mute-button icon-button" id="youtube-mute" aria-label="Mute YouTube" aria-pressed="false" disabled data-i18n-aria-label="YouTube sesini kapat"><span class="icon" aria-hidden="true">volume_up</span></button>
+              <input id="youtube-volume" type="range" min="0" max="100" step="1" value="55" disabled>
+            </div>
+            <div id="youtube-frame"></div>
+            <div class="music-link-actions">
+              <a id="youtube-external" target="_blank" rel="noopener noreferrer" data-i18n="YouTube’da aç">Open on YouTube</a>
+              <button type="button" class="quiet-button" id="youtube-close" data-i18n="Kapat">Close</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card study-card" data-widget="study" aria-labelledby="study-heading">
+        <div class="card-heading">
+          <span class="card-icon"><span class="icon" aria-hidden="true">timer</span></span>
+          <h2 id="study-heading" data-i18n="Bugünkü çalışma">Today’s study</h2>
+          <span class="focus-rounds" id="focus-rounds" data-i18n="0 tur">0 rounds</span>
+        </div>
+        <dl class="study-totals">
+          <div><dt data-i18n="Odak">Focus</dt><dd id="focus-total" data-i18n="0 dk">0 min</dd></div>
+          <div><dt data-i18n="Mola">Break</dt><dd id="break-total" data-i18n="0 dk">0 min</dd></div>
+          <div><dt data-i18n="Toplam">Total</dt><dd id="session-total" data-i18n="0 dk">0 min</dd></div>
+        </dl>
+      </section>
+
+      <section class="card notes-card" data-widget="notes" aria-labelledby="notes-heading">
+        <div class="card-heading">
+          <span class="card-icon"><span class="icon" aria-hidden="true">edit_note</span></span>
+          <h2 id="notes-heading" data-i18n="Notlarım">My notes</h2>
+          <button type="button" class="quiet-button new-note" id="new-note"><span class="icon" aria-hidden="true">add</span> <span data-i18n="Yeni not">New note</span></button>
+        </div>
+        <label class="sr-only" for="note-select" data-i18n="Düzenlenecek not">Note to edit</label>
+        <select id="note-select" class="note-select"></select>
+        <div class="note-paper">
+          <label class="sr-only" for="note-title" data-i18n="Not başlığı">Note title</label>
+          <input id="note-title" maxlength="80" placeholder="Note title" data-i18n-placeholder="Not başlığı">
+          <label class="sr-only" for="note-body" data-i18n="Not metni">Note text</label>
+          <textarea id="note-body" placeholder="Write down your thoughts…" rows="5" data-i18n-placeholder="Aklından geçenleri yaz…"></textarea>
+        </div>
+        <div class="note-footer">
+          <span class="save-hint" id="save-hint"><span class="icon" aria-hidden="true">check_circle</span><span id="save-text" data-i18n="Bu tarayıcıya kaydedilir">Saved in this browser</span></span>
+          <button type="button" class="icon-button delete-note" id="delete-note" aria-label="Delete selected note" data-i18n-aria-label="Seçili notu sil"><span class="icon" aria-hidden="true">delete</span></button>
+        </div>
+      </section>
+
+      <section class="card tasks-card" data-widget="tasks" aria-labelledby="tasks-heading">
+        <div class="card-heading">
+          <span class="card-icon task-icon"><span class="icon" aria-hidden="true">checklist</span></span>
+          <h2 id="tasks-heading" data-i18n="Yapılacaklar">Tasks</h2>
+          <span id="task-count" class="task-count" aria-label="Number of completed tasks" data-i18n-aria-label="Tamamlanan görev sayısı">0 / 0</span>
+        </div>
+        <form id="task-form" class="task-form">
+          <label class="sr-only" for="task-input" data-i18n="Yeni görev">New task</label>
+          <input id="task-input" placeholder="Add a task…" maxlength="160" required data-i18n-placeholder="Yeni görev ekle…">
+          <button type="submit" class="icon-button task-add" aria-label="Add task" data-i18n-aria-label="Görevi ekle"><span class="icon" aria-hidden="true">add</span></button>
+        </form>
+        <ul id="task-list" class="task-list"></ul>
+        <p id="task-empty" class="task-empty" data-i18n="Henüz görev yok.">No tasks yet.</p>
+      </section>
+    </aside>
+    <details class="reminder" data-widget="reminder" data-side="right">
+      <summary><span class="icon" aria-hidden="true">edit_note</span> <span data-i18n="Hatırlatıcı">Reminder</span><span id="reminder-dot" aria-hidden="true" hidden></span></summary>
+      <div class="reminder-content">
+        <label for="session-reminder" data-i18n="Odak süresi bitince hatırlat">Remind me when focus ends</label>
+        <textarea id="session-reminder" rows="2" maxlength="160" placeholder="E.g. Review my notes" data-i18n-placeholder="Örn. Notları tekrar oku"></textarea>
+      </div>
+    </details>
+    <p id="announcement" class="sr-only" role="status"></p>
+    <div id="toast" class="toast" hidden>
+      <span id="toast-text"></span>
+      <button class="quiet-button" id="undo" type="button" hidden data-i18n="Geri al">Undo</button>
+    </div>
+  </main>
+
+  <footer class="creator-credit">Creator <span aria-hidden="true">·</span> <strong>kutaycerrah</strong></footer>
+
+  <dialog id="welcome-dialog" class="welcome-dialog" aria-labelledby="welcome-heading">
+    <div class="welcome-content">
+      <span class="brand-mark" aria-hidden="true"><span class="brand-planet"></span></span>
+      <h1 id="welcome-heading">Quiet Orbit<span class="brand-dot">.</span></h1>
+      <div class="welcome-languages">
+        <button type="button" lang="en" data-choose-language="en" autofocus>
+          <img src="assets/flag-gb.png" alt="" width="34" height="22">
+          <span><strong>Language?</strong><small>English</small></span>
+          <span aria-hidden="true">↗</span>
+        </button>
+        <button type="button" lang="de" data-choose-language="de">
+          <img src="assets/flag-de.png" alt="" width="34" height="22">
+          <span><strong>Sprache?</strong><small>Deutsch</small></span>
+          <span aria-hidden="true">↗</span>
+        </button>
+        <button type="button" lang="tr" data-choose-language="tr">
+          <img src="assets/flag-tr.png" alt="" width="34" height="22">
+          <span><strong>Dil?</strong><small>Türkçe</small></span>
+          <span aria-hidden="true">↗</span>
+        </button>
+      </div>
+    </div>
+    <footer class="creator-credit">Creator <span aria-hidden="true">·</span> <strong>kutaycerrah</strong></footer>
+  </dialog>
+
+  <div id="reflection-announcement" class="sr-only" role="status"></div>
+  <aside id="reflection-card" class="reflection-card" aria-labelledby="reflection-heading" hidden>
+    <div class="reflection-heading">
+      <span class="venus-avatar" aria-hidden="true"></span>
+      <div>
+        <p data-i18n="Venüs">Venus</p>
+        <h2 id="reflection-heading" data-i18n="Çalışman nasıl geçti?">How did your session go?</h2>
+      </div>
+      <button id="dismiss-reflection" type="button" class="icon-button settings-close" aria-label="Skip session reflection" data-i18n-aria-label="Seans notunu geç"><span class="icon" aria-hidden="true">close</span></button>
+    </div>
+    <form id="reflection-form">
+      <fieldset class="reflection-rating">
+        <legend data-i18n="Puanla">Rate your session</legend>
+        <label><input class="sr-only" type="radio" name="rating" value="1" aria-label="1 star" data-i18n-aria-label="1 yıldız"><span aria-hidden="true">★</span></label>
+        <label><input class="sr-only" type="radio" name="rating" value="2" aria-label="2 stars" data-i18n-aria-label="2 yıldız"><span aria-hidden="true">★</span></label>
+        <label><input class="sr-only" type="radio" name="rating" value="3" aria-label="3 stars" data-i18n-aria-label="3 yıldız"><span aria-hidden="true">★</span></label>
+        <label><input class="sr-only" type="radio" name="rating" value="4" aria-label="4 stars" data-i18n-aria-label="4 yıldız"><span aria-hidden="true">★</span></label>
+        <label><input class="sr-only" type="radio" name="rating" value="5" aria-label="5 stars" data-i18n-aria-label="5 yıldız"><span aria-hidden="true">★</span></label>
+      </fieldset>
+      <label for="reflection-note" data-i18n="Neler yaptın?">What did you work on?</label>
+      <textarea id="reflection-note" rows="2" maxlength="240" placeholder="Leave a short note about your session…" data-i18n-placeholder="Seansın için ufak bir not bırak…"></textarea>
+      <button id="save-reflection" type="submit" class="quiet-button" disabled data-i18n="Geçmişe kaydet">Save to history</button>
+    </form>
+  </aside>
+
+  <dialog id="statistics-dialog" class="settings-dialog statistics-dialog" aria-labelledby="statistics-heading">
+    <div class="settings-heading">
+      <h2 id="statistics-heading" data-i18n="İstatistikler">Statistics</h2>
+      <form method="dialog">
+        <button type="submit" class="icon-button settings-close" aria-label="Close statistics" data-i18n-aria-label="İstatistikleri kapat"><span class="icon" aria-hidden="true">close</span></button>
+      </form>
+    </div>
+    <div class="statistics-controls">
+      <div class="timer-modes" role="group" aria-label="History period" data-i18n-aria-label="Kayıt aralığı">
+        <button type="button" class="timer-mode" data-history-view="daily" aria-pressed="true" data-i18n="Günlük">Daily</button>
+        <button type="button" class="timer-mode" data-history-view="weekly" aria-pressed="false" data-i18n="Haftalık">Weekly</button>
+      </div>
+      <button type="button" class="quiet-button" id="statistics-today" data-i18n="Bugüne dön">Back to today</button>
+    </div>
+    <div class="statistics-period">
+      <button type="button" id="statistics-previous" class="icon-button" aria-label="Previous day" data-i18n-aria-label="Önceki gün"><span aria-hidden="true">‹</span></button>
+      <p id="statistics-date" aria-live="polite"></p>
+      <button type="button" id="statistics-next" class="icon-button" aria-label="Next day" data-i18n-aria-label="Sonraki gün"><span aria-hidden="true">›</span></button>
+    </div>
+    <dl class="statistics-totals">
+      <div><dt data-i18n="Odak">Focus</dt><dd id="history-focus" data-i18n="0 dk">0 min</dd></div>
+      <div><dt data-i18n="Mola">Break</dt><dd id="history-break" data-i18n="0 dk">0 min</dd></div>
+      <div><dt data-i18n="Toplam">Total</dt><dd id="history-total" data-i18n="0 dk">0 min</dd></div>
+      <div><dt data-i18n="Tur">Rounds</dt><dd id="history-rounds">0</dd></div>
+    </dl>
+    <section class="statistics-chart" aria-labelledby="statistics-chart-title">
+      <h3 id="statistics-chart-title" data-i18n="Haftalık odak">Weekly focus</h3>
+      <ol id="statistics-bars" class="statistics-bars"></ol>
+    </section>
+    <section class="history-section" aria-labelledby="history-heading">
+      <h3 id="history-heading" data-i18n="Bugün yapılanlar">Today’s sessions</h3>
+      <p id="history-empty" data-i18n="Bu aralıkta tamamlanan seans yok.">No completed sessions in this period.</p>
+      <ol id="history-list" class="history-list"></ol>
+    </section>
+  </dialog>
+
+  <dialog id="widget-settings" class="settings-dialog" aria-labelledby="settings-heading">
+    <div class="settings-heading">
+      <h2 id="settings-heading" data-i18n="Araç düzeni">Tool layout</h2>
+      <form method="dialog">
+        <button type="submit" class="icon-button settings-close" aria-label="Close settings" data-i18n-aria-label="Ayarları kapat"><span class="icon" aria-hidden="true">close</span></button>
+      </form>
+    </div>
+    <ul class="widget-settings-list" id="widget-settings-list"></ul>
+    <button type="button" class="quiet-button layout-reset" id="widget-reset" data-i18n="Varsayılan düzene dön">Restore default layout</button>
+  </dialog>
+
+  <template id="statistics-day-template">
+    <li>
+      <button type="button" class="statistics-day">
+        <span class="statistics-day-duration"></span>
+        <span class="statistics-track" aria-hidden="true"><span></span></span>
+        <span class="statistics-weekday"></span>
+      </button>
+    </li>
+  </template>
+  <template id="history-item-template">
+    <li class="history-item">
+      <div class="history-item-heading">
+        <strong class="history-item-mode"></strong>
+        <time></time>
+        <span class="history-item-rating" hidden></span>
+      </div>
+      <p class="history-item-note" hidden></p>
+    </li>
+  </template>
+
+  <template id="widget-setting-template">
+    <li class="widget-setting">
+      <span class="widget-setting-name"></span>
+      <label class="widget-visibility"><input type="checkbox"> <span data-i18n="Göster">Show</span></label>
+      <select>
+        <option value="left" data-i18n="Sol">Left</option>
+        <option value="right" data-i18n="Sağ">Right</option>
+      </select>
+      <div class="widget-order">
+        <button type="button" class="icon-button" data-widget-move="-1">↑</button>
+        <button type="button" class="icon-button" data-widget-move="1">↓</button>
+      </div>
+    </li>
+  </template>
+
+  <template id="task-template">
+    <li class="task-item">
+      <label class="task-check"><input type="checkbox"><span></span></label>
+      <button type="button" class="icon-button task-remove"><span class="icon" aria-hidden="true">close</span></button>
+    </li>
+  </template>
+
+
+</body>
+</html>
