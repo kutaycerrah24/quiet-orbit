@@ -12,6 +12,10 @@ Quiet Orbit is a focus desk in English, German and Turkish, with study, night an
 
 [Installation steps](#desktop-app) · [All releases](https://github.com/kutaycerrah24/quiet-orbit/releases)
 
+## Preview
+
+[![Quiet Orbit in Local Mode with the Saturn scene, focus timer, and music controls](docs/quiet-orbit-saturn.jpg)](https://kutaycerrah24.github.io/quiet-orbit/)
+
 ## Run locally
 
 From the folder containing `index.html`, run:
