@@ -1,0 +1,40 @@
+{
+  "name": "quiet-orbit",
+  "productName": "Quiet Orbit",
+  "version": "1.0.1",
+  "private": true,
+  "description": "A desktop focus space with a timer, notes, tasks, music and study statistics.",
+  "author": "kutaycerrah",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "node desktop/package-mac.cjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.6.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.kutaycerrah.quietorbit",
+    "publish": null,
+    "directories": { "output": "release" },
+    "files": ["desktop/main.cjs", "dist/**/*", "!dist/mola-masasi.zip", "!dist/downloads{,/**/*}"],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "artifactName": "Quiet-Orbit-${version}-Windows-${arch}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "multiLanguageInstaller": false,
+      "differentialPackage": false,
+      "script": "desktop/installer.nsi",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    }
+  }
+}
