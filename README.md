@@ -2,6 +2,14 @@
 
 Quiet Orbit is a focus desk in English, German and Turkish, with study, night and space scenes. Some scenes use still photographs, while the train, downpour, night drive, and original block-style cabin use videos. Selecting **Block Cabin** starts its quiet piano track. The Moon, Saturn, and Earth backgrounds come from NASA mission imagery. The side panels hold a study summary, editable notes, tasks, and audio controls.
 
+## Download Quiet Orbit 1.0.1
+
+- **Windows 10 or 11, x64.** [Download the Windows ZIP](https://github.com/kutaycerrah24/quiet-orbit/releases/download/v1.0.1/Quiet-Orbit-1.0.1-Windows-x64.zip)
+- **macOS 13 or later with an Apple M-series chip.** [Download the Apple Silicon ZIP](https://github.com/kutaycerrah24/quiet-orbit/releases/download/v1.0.1/Quiet-Orbit-1.0.1-macOS-Apple-Silicon.zip)
+- **macOS 13 or later with an Intel processor.** [Download the Intel ZIP](https://github.com/kutaycerrah24/quiet-orbit/releases/download/v1.0.1/Quiet-Orbit-1.0.1-macOS-Intel.zip)
+
+[Installation steps](#desktop-app) · [All releases](https://github.com/kutaycerrah24/quiet-orbit/releases)
+
 ## Run locally
 
 From the folder containing `index.html`, run:
@@ -16,8 +24,8 @@ Open [localhost:3000](http://localhost:3000). The site files live in `dist/`. Th
 
 The desktop app bundles the same workspace and its media. Scenes, notes, tasks, the timer, and study history work with local files. Spotify and YouTube require an internet connection and remain subject to the services’ playback availability. Data belongs to the desktop app’s profile on that computer.
 
-- **Windows 10 or 11, x64:** run the Windows Setup file. It installs for your account and adds a Start menu entry.
-- **macOS 13 or later:** choose the Apple Silicon or Intel ZIP using **Apple menu → About This Mac**, extract it, and move **Quiet Orbit.app** to **Applications**.
+- **Windows 10 or 11, x64.** Extract the ZIP and run the Setup file. It installs for your account and adds a Start menu entry.
+- **macOS 13 or later.** Check your chip or processor in **Apple menu → About This Mac**, extract the matching ZIP, and move **Quiet Orbit.app** to **Applications**.
 
 Windows setup is unsigned. The macOS bundles are ad-hoc signed and are not notarized. Windows SmartScreen or macOS Gatekeeper may prompt when opening the files.
 
